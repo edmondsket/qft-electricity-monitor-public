@@ -1,0 +1,9 @@
+.env*
+!.env.example
+node_modules/
+*.local.json
+secrets/
+status/
+qft-private/
+__pycache__/
+.DS_Store

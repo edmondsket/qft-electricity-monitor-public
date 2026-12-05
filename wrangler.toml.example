@@ -1,0 +1,24 @@
+# Copy to wrangler.toml before deploying:
+#   cp wrangler.toml.example wrangler.toml
+# Never commit wrangler.toml with real account IDs or production KV namespace IDs if your repo is public.
+
+name = "qft-electricity-monitor"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Daily check at 08:00 Asia/Shanghai (00:00 UTC)
+[triggers]
+crons = ["0 0 * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "<YOUR_KV_NAMESPACE_ID>"
+
+# Required Cloudflare Worker Secrets (set via `wrangler secret put <NAME>`):
+# - QFT_TOKEN           : Upstream token header for QFT endpoint
+# - QFT_COMPANY_URL     : Optional company routing header (can be empty string)
+# - PUSHOVER_APP_TOKEN  : Pushover application token
+# - PUSHOVER_USER_KEY   : Pushover user/group key
+# - PUSHOVER_DEVICE     : Optional target Pushover device name (defaults to "iphone")
+# - MONITOR_API_KEY     : 64-char lowercase hex secret for /status, /run, and /tcp-probe

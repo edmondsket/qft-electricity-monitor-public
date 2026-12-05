@@ -1,0 +1,10 @@
+{
+  "name": "qft-electricity-monitor-public",
+  "version": "1.0.0",
+  "description": "Dual-path serverless electricity balance monitor using Cloudflare Workers raw TLS sockets, GitHub Actions fallback, and Pushover alerts.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,49 @@
+name: Daily QFT electricity backup
+
+on:
+  # Fork to a private repository, configure Secrets/Vars, and uncomment the schedule below to enable daily fallback runs:
+  # schedule:
+  #   - cron: '15 0 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Query or explicitly labelled notification test
+        type: choice
+        default: live
+        options:
+          - live
+          - dry-run
+          - simulate-low
+          - simulate-expired
+          - simulate-primary-missing
+
+concurrency:
+  group: qft-electricity-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Independently query QFT and send fallback if required
+        env:
+          QFT_TOKEN: ${{ secrets.QFT_TOKEN }}
+          QFT_COMPANY_URL: ${{ secrets.QFT_COMPANY_URL }}
+          PUSHOVER_APP_TOKEN: ${{ secrets.PUSHOVER_APP_TOKEN }}
+          PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+          PUSHOVER_DEVICE: ${{ vars.PUSHOVER_DEVICE || 'iphone' }}
+          MONITOR_BASE_URL: ${{ vars.MONITOR_BASE_URL }}
+          MONITOR_API_KEY: ${{ secrets.MONITOR_API_KEY }}
+          MONITOR_MODE: ${{ inputs.mode || 'live' }}
+        run: python3 scripts/github_monitor.py
+      - name: Optionally upload status artifact (disabled by default for public safety)
+        if: always() && vars.UPLOAD_STATUS_ARTIFACT == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: electricity-monitor-status
+          path: status/
+          retention-days: 7
